@@ -57,6 +57,10 @@ describe('VoxiSms node description', () => {
 		expect(NodeHelpers.displayParameter(resolved, property('replyToMessageId'), node, description)).toBe(shown);
 	});
 
+	it('shows a hint explaining how to route replies', () => {
+		expect(property('replyToMessageId').hint).toBe('Map the incoming Message ID to reply from the same phone and SIM.');
+	});
+
 	it('keeps version 1 for existing workflows and defaults new nodes to version 2', () => {
 		expect(description.version).toEqual([1, 2]);
 		expect(description.defaultVersion).toBe(2);
