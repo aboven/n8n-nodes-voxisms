@@ -138,7 +138,7 @@ export class VoxiSms implements INodeType {
 				name: 'id',
 				type: 'string',
 				default: '',
-				description: 'Optional message reference. Group API keys accept 1–128 ASCII characters: A–Z, a–z, 0–9, _, :, - and deduplicate the same ID and payload. Leave empty to generate a new UUID each execution; Retry On Fail can then send duplicates.',
+				description: 'Optional outgoing message reference. Group API keys accept 1–128 ASCII characters: A–Z, a–z, 0–9, _, :, - and deduplicate the same ID and payload. Leave empty to generate a new UUID each execution; Retry On Fail can then send duplicates.',
 				displayOptions: {
 					show: {
 						resource: ['sms'],
@@ -154,7 +154,8 @@ export class VoxiSms implements INodeType {
 				displayOptions: {
 					show: { '@version': [2], [AUTH_METHOD]: ['apiKey'], resource: ['sms'], operation: ['send'] },
 				},
-				description: 'Map messageId from the inbound trigger to reply through the receiving phone and SIM. Leave empty for an ordinary send.',
+				description: 'Map messageId from the inbound trigger, not eventId. Leave empty for an ordinary send.',
+				hint: 'Map the incoming Message ID to reply from the same phone and SIM.',
 			},
 		],
 	};
