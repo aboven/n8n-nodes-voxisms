@@ -28,7 +28,7 @@ describe('VoxiSms node description', () => {
 		expect((operation.options as INodePropertyOptions[]).map((o) => o.value)).toEqual(['send']);
 	});
 
-	it.each(['recipient', 'message', 'id'])(
+	it.each(['recipient', 'message'])(
 		'keeps "%s" with its internal name, shown for sms/send',
 		(name) => {
 			const param = property(name);
@@ -61,13 +61,28 @@ describe('VoxiSms node description', () => {
 		expect(property('replyToMessageId').hint).toBe('Map the incoming Message ID to reply from the same phone and SIM.');
 	});
 
-	it('keeps version 1 for existing workflows and defaults new nodes to version 2', () => {
-		expect(description.version).toEqual([1, 2]);
-		expect(description.defaultVersion).toBe(2);
+	it('keeps versions 1 and 2 for existing workflows and defaults new nodes to version 2.1', () => {
+		expect(description.version).toEqual([1, 2, 2.1]);
+		expect(description.defaultVersion).toBe(2.1);
 		expect(description.usableAsTool).toBe(true);
 	});
 });
 
 it('places Authentication first and the optional reply reference after the standard send fields', () => {
-	expect(description.properties.map(p => p.name)).toEqual(['authMethod', 'authMethod', 'resource', 'operation', 'recipient', 'message', 'id', 'replyToMessageId']);
+	expect(description.properties.map(p => p.name)).toEqual(['authMethod', 'authMethod', 'resource', 'operation', 'recipient', 'message', 'id', 'replyToMessageId', 'additionalOptions']);
+});
+
+it('keeps new optional send fields in Additional Options', () => {
+	const node = { typeVersion: 2.1 } as INode;
+	const parameters = { resource: 'sms', operation: 'send', authMethod: 'apiKey' };
+	const visible = description.properties.filter(p => p.type !== 'hidden' &&
+		NodeHelpers.displayParameter(parameters, p, node, description));
+	expect(visible.map(p => p.name)).toEqual(['authMethod', 'resource', 'operation', 'recipient', 'message', 'additionalOptions']);
+	const options = property('additionalOptions');
+	expect(options.type).toBe('collection');
+	expect(options.required).not.toBe(true);
+	expect(options.default).toEqual({});
+	expect((options.options as INodeProperties[]).map(p => [p.name, p.required === true])).toEqual([
+		['id', false], ['replyToMessageId', false],
+	]);
 });
