@@ -131,6 +131,7 @@ npm install     # install dependencies
 npm run build   # compile TypeScript and copy node icons into dist/
 npm test        # run the unit tests
 npm run lint    # type-check and run the n8n node linter
+npm run scan    # run n8n's package scanner on the build; fails on warnings
 ```
 
 ## License
