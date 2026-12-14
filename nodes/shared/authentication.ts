@@ -1,6 +1,6 @@
 import type { INodeCredentialDescription, INodeProperties } from 'n8n-workflow';
 
-// Version 1 always uses the legacy phone-number credential. Version 2 lets the user pick
+// Version 1 always uses the legacy phone-number credential. Versions 2 and later let the user pick
 // either credential with the Authentication selector below, defaulting to an API key.
 export const LEGACY_CREDENTIAL = 'voxiSmsApi';
 export const GROUP_CREDENTIAL = 'voxiSmsGroupApi';
@@ -40,7 +40,7 @@ export const authMethodProperties: INodeProperties[] = [
 			},
 		],
 		default: 'apiKey',
-		displayOptions: { show: { '@version': [2] } },
+		displayOptions: { show: { '@version': [2, 2.1] } },
 	},
 ];
 
@@ -59,11 +59,11 @@ export const credentialDescriptions: INodeCredentialDescription[] = [
 	{
 		name: GROUP_CREDENTIAL,
 		required: true,
-		displayOptions: { show: { '@version': [2] }, hide: { [AUTH_METHOD]: ['legacy'] } },
+		displayOptions: { show: { '@version': [2, 2.1] }, hide: { [AUTH_METHOD]: ['legacy'] } },
 	},
 ];
 
-// Version 1 is always legacy; the selector is read only for version 2. Returns undefined
+// Version 1 is always legacy; the selector is read only for versions 2 and later. Returns undefined
 // for an unknown selector value so callers can fail instead of guessing.
 export function resolveAuthMethod(typeVersion: number, selected: unknown): AuthMethod | undefined {
 	if (typeVersion < 2) return 'legacy';

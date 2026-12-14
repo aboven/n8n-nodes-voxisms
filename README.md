@@ -55,6 +55,8 @@ Workflows created with version 0.3.x or earlier keep working without changes. Th
 
 Rotation gives you 24 hours to replace the old key in every integration. Existing triggers retain their signing secrets. Revoking group API access stops new calls and future webhook deliveries; it does not disconnect phones or cancel SMS already accepted. After revoking and creating new access, reactivate triggers to register fresh subscriptions. Changing to another group's key also requires trigger reactivation. A key is shown only once in the dashboard.
 
+Send nodes saved with package 0.4.0 also keep their existing fields and credentials. Newly added Send nodes use node version 2.1, with **Message ID** and **Reply to Message ID** under **Additional Options**. Updating the package does not upgrade saved nodes or require reconnecting.
+
 ## Compatibility
 
 Tested against n8n 2.31.5 (which requires Node.js 22.22 or later).
@@ -72,10 +74,10 @@ The VoxiSMS Trigger needs n8n reachable at a public HTTPS webhook URL: VoxiSMS m
 | Operation | yes | Fixed to "Send" |
 | Recipient | yes | Phone number in E.164 format (e.g. `+12025550101`) |
 | Message | yes | The SMS message content, up to 1,600 Unicode characters (code points). Longer text is not truncated. |
-| Message ID | no | Optional message reference. With an API key, it also prevents duplicate submissions: 1–128 ASCII characters: `A–Z`, `a–z`, `0–9`, `_`, `:`, or `-`. Reuse it with the same content and recipient to recover the same message. A different payload returns 409. A fresh UUID is generated when empty, so retrying the node can send again. |
-| Reply to Message ID | no | Map the incoming trigger’s `messageId` to retain its receiving phone and SIM. Shown only when Authentication is **API Key**. |
+| Additional Options → Message ID | no | Optional message reference. With an API key, it also prevents duplicate submissions: 1–128 ASCII characters: `A–Z`, `a–z`, `0–9`, `_`, `:`, or `-`. Reuse it with the same content and recipient to recover the same message. A different payload returns 409. A fresh UUID is generated when empty, so retrying the node can send again. |
+| Additional Options → Reply to Message ID | no | Map the incoming trigger’s `messageId` to retain its receiving phone and SIM. Shown only when Authentication is **API Key**. |
 
-Nodes using an API key send through `/messages` and return `{ messageId, status: "accepted" }`; version 2 nodes using the legacy credential send through `/enqueue-message` and return `{ messageId }`. Version 2 nodes output only these documented fields. Version 1 nodes (saved workflows from 0.3.x or earlier) keep returning the original API response body unchanged. Acceptance is not delivery confirmation. The recipient must match the incoming sender for a reply. Replies stay assigned to the receiving phone and SIM. If that SIM is unavailable, VoxiSMS does not send through another SIM. The phone must run the SIM-aware app version for safe group replies.
+Nodes using an API key send through `/messages` and return `{ messageId, status: "accepted" }`; version 2 and later nodes using the legacy credential send through `/enqueue-message` and return `{ messageId }`. Version 2 and later nodes output only these documented fields. Version 1 nodes (saved workflows from 0.3.x or earlier) keep returning the original API response body unchanged. Acceptance is not delivery confirmation. The recipient must match the incoming sender for a reply. Replies stay assigned to the receiving phone and SIM. If that SIM is unavailable, VoxiSMS does not send through another SIM. The phone must run the SIM-aware app version for safe group replies.
 
 ### VoxiSMS Trigger
 
@@ -106,7 +108,7 @@ Deliveries are at-least-once: VoxiSMS may retry a delivery, and n8n does not de-
 
 [examples/auto-reply-to-inbound-sms.json](examples/auto-reply-to-inbound-sms.json) shows a VoxiSMS Trigger connected to a VoxiSMS node that sends an automatic reply to the sender.
 
-This example uses the **VoxiSMS API** credential (an API key) and maps `messageId` into **Reply to Message ID**. Do not map `eventId` or look up the last message from a recipient.
+This example uses the **VoxiSMS API** credential (an API key) and maps `messageId` into **Additional Options → Reply to Message ID**. Do not map `eventId` or look up the last message from a recipient.
 
 Its **Message ID** combines the saved workflow ID and incoming `messageId`. Repeated deliveries to the same workflow therefore reuse the same submission ID; another workflow or incoming message gets a different ID. Keep the recipient and reply content unchanged when retrying that ID. This prevents duplicate API submissions with an API key, not every possible duplicate SMS delivery.
 

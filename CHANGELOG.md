@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- New Send nodes use version 2.1 and group the optional Message ID and Reply to Message ID fields under **Additional Options**. Saved version 1 and 2 nodes keep their fields, expressions, credentials and response behavior without migration.
+
 ## [0.4.0] - 2026-11-07
 
 ### Added

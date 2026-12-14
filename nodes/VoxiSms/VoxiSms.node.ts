@@ -57,8 +57,8 @@ export class VoxiSms implements INodeType {
 		name: 'voxiSms',
 		icon: { light: 'file:voxisms.svg', dark: 'file:voxisms.dark.svg' },
 		group: ['output'],
-		version: [1, 2],
-		defaultVersion: 2,
+		version: [1, 2, 2.1],
+		defaultVersion: 2.1,
 		description: 'Send an SMS via VoxiSMS',
 		defaults: {
 			name: 'VoxiSMS',
@@ -133,6 +133,7 @@ export class VoxiSms implements INodeType {
 					},
 				},
 			},
+			// Saved v1/v2 workflows keep their parameter paths; n8n drops undeclared values.
 			{
 				displayName: 'Message ID',
 				name: 'id',
@@ -141,6 +142,7 @@ export class VoxiSms implements INodeType {
 				description: 'Optional outgoing message reference. Group API keys accept 1–128 ASCII characters: A–Z, a–z, 0–9, _, :, - and deduplicate the same ID and payload. Leave empty to generate a new UUID each execution; Retry On Fail can then send duplicates.',
 				displayOptions: {
 					show: {
+						'@version': [1, 2],
 						resource: ['sms'],
 						operation: ['send'],
 					},
@@ -156,6 +158,34 @@ export class VoxiSms implements INodeType {
 				},
 				description: 'Map messageId from the inbound trigger, not eventId. Leave empty for an ordinary send.',
 				hint: 'Map the incoming Message ID to reply from the same phone and SIM.',
+			},
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: { '@version': [2.1], resource: ['sms'], operation: ['send'] },
+				},
+				options: [
+					{
+						displayName: 'Message ID',
+						name: 'id',
+						type: 'string',
+						default: '',
+						description: 'Optional outgoing message reference. Group API keys accept 1–128 ASCII characters: A–Z, a–z, 0–9, _, :, - and deduplicate the same ID and payload. Leave empty to generate a new UUID each execution; Retry On Fail can then send duplicates.',
+					},
+					{
+						displayName: 'Reply to Message ID',
+						name: 'replyToMessageId',
+						type: 'string',
+						default: '',
+						displayOptions: { show: { '/authMethod': ['apiKey'] } },
+						description: 'Map messageId from the inbound trigger, not eventId. Leave empty for an ordinary send.',
+						hint: 'Map the incoming Message ID to reply from the same phone and SIM.',
+					},
+				],
 			},
 		],
 	};
@@ -192,9 +222,10 @@ export class VoxiSms implements INodeType {
 
 				const recipient = this.getNodeParameter('recipient', i) as string;
 				const message = this.getNodeParameter('message', i) as string;
-				const id = this.getNodeParameter('id', i, '') as string;
+				const optionPath = typeVersion >= 2.1 ? 'additionalOptions.' : '';
+				const id = this.getNodeParameter(`${optionPath}id`, i, '') as string;
 				const replyToMessageId = groupAccess
-					? (this.getNodeParameter('replyToMessageId', i, '') as string)
+					? (this.getNodeParameter(`${optionPath}replyToMessageId`, i, '') as string)
 					: '';
 
 				// Serialize EXACTLY ONCE and send that string verbatim: the credential signs the

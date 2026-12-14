@@ -1,11 +1,12 @@
 import { Expression } from 'n8n-workflow';
 import example from '../examples/auto-reply-to-inbound-sms.json';
 
-const parameters = example.nodes.find((node) => node.type.endsWith('.voxiSms'))!.parameters as Record<string, string>;
+const parameters = example.nodes.find((node) => node.type.endsWith('.voxiSms'))!.parameters;
 const incomingId = '69d44359-1c82-4f84-a9a0-45c89bb4ce98';
 
 function evaluate(parameter: string, workflowId = 'workflowA', messageId = incomingId) {
-	return new Expression('UTC').resolveSimpleParameterValue(parameters[parameter], {
+	const value = parameter === 'recipient' ? parameters.recipient : parameters.additionalOptions![parameter as 'id' | 'replyToMessageId'];
+	return new Expression('UTC').resolveSimpleParameterValue(value!, {
 		$workflow: { id: workflowId }, $json: { messageId, fromNumber: '+12025550101' },
 	} as never);
 }
@@ -25,7 +26,7 @@ it('keeps different workflows and incoming messages independent', () => {
 });
 
 it('uses the API key versions of both nodes, which support replies', () => {
-	expect(example.nodes.map((node) => node.typeVersion)).toEqual([2, 2]);
+	expect(example.nodes.map((node) => node.typeVersion)).toEqual([2, 2.1]);
 	// No Authentication value is saved, so both nodes use the default API key.
 	expect(example.nodes.map((node) => 'authMethod' in node.parameters)).toEqual([false, false]);
 });
